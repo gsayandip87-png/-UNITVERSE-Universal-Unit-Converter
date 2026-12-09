@@ -17,9 +17,9 @@ export function useConverter({ precision, onRecordHistory }: UseConverterOptions
   const [categoryId, setCategoryId] = useState<CategoryId>('length');
   const [fromUnitId, setFromUnitId] = useState<string>(initialCategory.defaultFromUnitId);
   const [toUnitId, setToUnitId] = useState<string>(initialCategory.defaultToUnitId);
-  const [rawInput, setRawInput] = useState<string>('100');
+  const [rawInput, setRawInput] = useState<string>('');
 
-  const lastRecordedSigRef = useRef<string>('length|km|mi|100');
+  const lastRecordedSigRef = useRef<string>('');
   const debounceTimerRef = useRef<number | null>(null);
 
   const category = useMemo(() => getCategory(categoryId), [categoryId]);
@@ -108,11 +108,11 @@ export function useConverter({ precision, onRecordHistory }: UseConverterOptions
     setFromUnitId(nextCat.defaultFromUnitId);
     setToUnitId(nextCat.defaultToUnitId);
     if (nextCategoryId !== 'temperature') {
-      // If current input is negative when switching away from temperature, reset to 1
+      // Clear negative input when switching away from temperature
       setRawInput((prev) => {
         const parsed = Number(prev.trim());
-        if (prev.trim() === '' || (!Number.isNaN(parsed) && parsed < 0)) {
-          return '1';
+        if (prev.trim() !== '' && !Number.isNaN(parsed) && parsed < 0) {
+          return '';
         }
         return prev;
       });
@@ -132,7 +132,7 @@ export function useConverter({ precision, onRecordHistory }: UseConverterOptions
     const cat = getCategory(categoryId);
     setFromUnitId(cat.defaultFromUnitId);
     setToUnitId(cat.defaultToUnitId);
-    setRawInput('1');
+    setRawInput('');
   }, [categoryId]);
 
   const loadFromHistory = useCallback((entry: HistoryEntry) => {
@@ -153,10 +153,9 @@ export function useConverter({ precision, onRecordHistory }: UseConverterOptions
     setFromUnitId(fav.fromUnitId);
     setToUnitId(fav.toUnitId);
     setRawInput((prev) => {
-      if (prev.trim() === '') return '1';
       const parsed = Number(prev.trim());
-      if (fav.categoryId !== 'temperature' && !Number.isNaN(parsed) && parsed < 0) {
-        return '1';
+      if (fav.categoryId !== 'temperature' && prev.trim() !== '' && !Number.isNaN(parsed) && parsed < 0) {
+        return '';
       }
       return prev;
     });

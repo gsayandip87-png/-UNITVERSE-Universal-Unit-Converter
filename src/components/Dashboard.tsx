@@ -29,11 +29,11 @@ const POPULAR_PRESETS: {
   toUnitId: string;
   sampleInput: string;
 }[] = [
-  { label: 'Kilometer → Mile', categoryId: 'length', fromUnitId: 'km', toUnitId: 'mi', sampleInput: '100' },
-  { label: 'Celsius → Fahrenheit', categoryId: 'temperature', fromUnitId: 'c', toUnitId: 'f', sampleInput: '25' },
-  { label: 'Kilogram → Pound', categoryId: 'mass', fromUnitId: 'kg', toUnitId: 'lb', sampleInput: '5' },
-  { label: 'Gigabyte → Gibibyte', categoryId: 'digitalStorage', fromUnitId: 'GB', toUnitId: 'GiB', sampleInput: '512' },
-  { label: 'Liter → US Gallon', categoryId: 'volume', fromUnitId: 'l', toUnitId: 'us_gal', sampleInput: '10' },
+  { label: 'Kilometer → Mile', categoryId: 'length', fromUnitId: 'km', toUnitId: 'mi', sampleInput: '' },
+  { label: 'Celsius → Fahrenheit', categoryId: 'temperature', fromUnitId: 'c', toUnitId: 'f', sampleInput: '' },
+  { label: 'Kilogram → Pound', categoryId: 'mass', fromUnitId: 'kg', toUnitId: 'lb', sampleInput: '' },
+  { label: 'Gigabyte → Gibibyte', categoryId: 'digitalStorage', fromUnitId: 'GB', toUnitId: 'GiB', sampleInput: '' },
+  { label: 'Liter → US Gallon', categoryId: 'volume', fromUnitId: 'l', toUnitId: 'us_gal', sampleInput: '' },
 ];
 
 export function Dashboard({
@@ -52,7 +52,7 @@ export function Dashboard({
   const quickCat = getCategory(quickCatId);
   const [quickFromId, setQuickFromId] = useState<string>('km');
   const [quickToId, setQuickToId] = useState<string>('mi');
-  const [quickValue, setQuickValue] = useState<string>('100');
+  const [quickValue, setQuickValue] = useState<string>('');
 
   const quickOutput = useMemo(
     () => convertUnits(quickValue, quickCatId, quickFromId, quickToId, precision),
@@ -66,7 +66,7 @@ export function Dashboard({
     setQuickToId(cat.defaultToUnitId);
     if (nextCatId !== 'temperature') {
       const n = Number(quickValue.trim());
-      if (!Number.isNaN(n) && n < 0) setQuickValue('1');
+      if (quickValue.trim() !== '' && !Number.isNaN(n) && n < 0) setQuickValue('');
     }
   };
 
@@ -127,7 +127,7 @@ export function Dashboard({
               <button
                 type="button"
                 onClick={() =>
-                  onLoadPreset(quickCatId, quickFromId, quickToId, quickValue || '1')
+                  onLoadPreset(quickCatId, quickFromId, quickToId, quickValue)
                 }
                 className="text-xs font-medium text-indigo-600 dark:text-indigo-400 hover:underline whitespace-nowrap"
               >
@@ -168,9 +168,10 @@ export function Dashboard({
                   id="qs-value"
                   type="text"
                   inputMode="decimal"
+                  placeholder="0"
                   value={quickValue}
                   onChange={(e) => setQuickValue(e.target.value)}
-                  className="w-full min-h-[40px] px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-mono tabular-nums text-slate-900 dark:text-slate-100 focus:outline-none focus:border-indigo-500"
+                  className="w-full min-h-[40px] px-3 py-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-sm font-mono tabular-nums text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-600 focus:outline-none focus:border-indigo-500"
                 />
               </div>
             </div>
@@ -237,6 +238,15 @@ export function Dashboard({
                 </span>
                 <span className="text-xl font-mono font-semibold tabular-nums text-indigo-600 dark:text-indigo-400 truncate">
                   {quickOutput.formattedResult} {quickToUnit?.symbol}
+                </span>
+              </div>
+            ) : quickOutput.isEmpty ? (
+              <div className="flex items-baseline justify-between gap-2">
+                <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                  Result
+                </span>
+                <span className="text-sm font-mono text-slate-400 dark:text-slate-500">
+                  Enter a value above
                 </span>
               </div>
             ) : (
