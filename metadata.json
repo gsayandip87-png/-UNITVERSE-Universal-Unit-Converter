@@ -1,0 +1,6 @@
+{
+  "name": "UNITVERSE — Universal Unit Converter",
+  "description": "Convert Anything. Understand Everything. Fast, accurate, privacy-focused local unit converter across eight measurement categories.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
